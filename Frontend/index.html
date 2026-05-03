@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>VitalAI — Smart Health System</title>
+  <meta name="description" content="AI-powered personal health monitoring. Track vitals, predict disease risks, and receive personalized wellness recommendations."/>
+  <link rel="stylesheet" href="CSS/style.css"/>
+  <style>
+    .particle{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(99,179,237,0.6),transparent);animation:float linear infinite;pointer-events:none}
+    @keyframes float{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:.3}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+    .feature-card.blue-glow:hover{box-shadow:0 8px 40px rgba(99,179,237,0.2)}
+    .feature-card.green-glow:hover{box-shadow:0 8px 40px rgba(104,211,145,0.2)}
+    .feature-card.purple-glow:hover{box-shadow:0 8px 40px rgba(183,148,244,0.2)}
+    .feature-card.red-glow:hover{box-shadow:0 8px 40px rgba(252,129,129,0.2)}
+    .feature-card.cyan-glow:hover{box-shadow:0 8px 40px rgba(118,228,247,0.2)}
+    .feature-card.yellow-glow:hover{box-shadow:0 8px 40px rgba(246,224,94,0.2)}
+    footer{padding:24px 40px;text-align:center;border-top:1px solid var(--border);color:var(--text-muted);font-size:13px}
+    .how-section{padding:80px 40px;background:var(--bg-primary)}
+    .steps{display:flex;gap:32px;max-width:900px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+    .step{flex:1;min-width:200px;text-align:center;padding:20px}
+    .step-num{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#4299e1,#805ad5);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;margin:0 auto 16px}
+    .step h3{font-size:16px;font-weight:600;margin-bottom:8px}
+    .step p{font-size:13px;color:var(--text-muted);line-height:1.6}
+    .step-connector{display:flex;align-items:center;color:var(--border);font-size:24px;padding-top:24px}
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="landing-nav">
+  <a href="index.html" class="landing-logo">
+    <span>💚</span> VitalAI
+  </a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#stats">Stats</a>
+    <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+    <a href="login.html#register" class="btn btn-primary btn-sm">Get Started Free</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="hero">
+  <div id="particles"></div>
+  <div class="hero-badge">🤖 AI-Powered Health Intelligence</div>
+  <h1>Monitor Your Health<br/><span>Smarter Than Ever</span></h1>
+  <p>Track vital signs, predict disease risks with AI, and receive personalized wellness recommendations — all in one beautiful dashboard.</p>
+  <div class="hero-actions">
+    <a href="login.html" class="btn btn-primary btn-lg">🚀 Start Monitoring Free</a>
+    <a href="#features" class="btn btn-outline btn-lg">Explore Features</a>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features-section" id="features">
+  <div class="section-header">
+    <h2>Everything You Need for <span style="color:var(--accent-blue)">Better Health</span></h2>
+    <p>Comprehensive health monitoring powered by machine learning</p>
+  </div>
+  <div class="features-grid">
+    <div class="glass feature-card blue-glow">
+      <div class="feature-icon">📊</div>
+      <h3>Real-Time Vitals Tracking</h3>
+      <p>Log heart rate, blood pressure, glucose, BMI, sleep, steps, and SpO2. See beautiful trend charts instantly.</p>
+    </div>
+    <div class="glass feature-card purple-glow">
+      <div class="feature-icon">🤖</div>
+      <h3>AI Risk Prediction</h3>
+      <p>Random Forest ML model predicts Diabetes, Hypertension, and Cardiovascular risk with confidence scores.</p>
+    </div>
+    <div class="glass feature-card green-glow">
+      <div class="feature-icon">💡</div>
+      <h3>Smart Recommendations</h3>
+      <p>Personalized diet, exercise, sleep and stress management tips generated from your unique health data.</p>
+    </div>
+    <div class="glass feature-card cyan-glow">
+      <div class="feature-icon">📅</div>
+      <h3>Appointment Scheduler</h3>
+      <p>Schedule and track doctor appointments. Never miss an important checkup with smart reminders.</p>
+    </div>
+    <div class="glass feature-card yellow-glow">
+      <div class="feature-icon">📈</div>
+      <h3>Trend Analysis</h3>
+      <p>Beautiful interactive charts showing your health journey over time. Spot patterns, celebrate progress.</p>
+    </div>
+    <div class="glass feature-card red-glow">
+      <div class="feature-icon">🔒</div>
+      <h3>Secure &amp; Private</h3>
+      <p>JWT-secured API, bcrypt-hashed passwords. Your health data stays private and protected.</p>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="how-section" id="how">
+  <div class="section-header">
+    <h2>How It <span style="color:var(--accent-cyan)">Works</span></h2>
+    <p>Get started in minutes</p>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Create Account</h3>
+      <p>Sign up with your basic health profile — age, height, weight, blood type.</p>
+    </div>
+    <div class="step-connector">→</div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Log Vitals</h3>
+      <p>Enter your daily health readings. Takes under 60 seconds.</p>
+    </div>
+    <div class="step-connector">→</div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Run AI Analysis</h3>
+      <p>One click activates our ML models to assess your disease risks.</p>
+    </div>
+    <div class="step-connector">→</div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <h3>Get Healthier</h3>
+      <p>Follow personalized recommendations and track your improvement.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="stats-section" id="stats">
+  <div class="section-header" style="margin-bottom:40px">
+    <h2>Trusted Health Intelligence</h2>
+  </div>
+  <div class="stats-grid">
+    <div class="glass stat-item" style="padding:24px;border-radius:16px">
+      <div class="stat-num">10+</div>
+      <div class="stat-label">Vitals Tracked</div>
+    </div>
+    <div class="glass stat-item" style="padding:24px;border-radius:16px">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Disease Risk Models</div>
+    </div>
+    <div class="glass stat-item" style="padding:24px;border-radius:16px">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Private &amp; Secure</div>
+    </div>
+    <div class="glass stat-item" style="padding:24px;border-radius:16px">
+      <div class="stat-num">24/7</div>
+      <div class="stat-label">Always Available</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Take Control of Your Health Today</h2>
+  <p>Join and start monitoring your vitals with AI-powered insights</p>
+  <a href="login.html" class="btn btn-primary btn-lg">🚀 Get Started — It's Free</a>
+</section>
+
+<footer>
+  <p>💚 VitalAI Smart Health System &nbsp;|&nbsp; Built with Flask + ML + Love</p>
+</footer>
+
+<script>
+  // Floating particles
+  const container = document.getElementById('particles');
+  for(let i=0;i<18;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const size=Math.random()*6+3;
+    p.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;animation-duration:${Math.random()*12+8}s;animation-delay:${Math.random()*8}s`;
+    container.appendChild(p);
+  }
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth'});
+    });
+  });
+</script>
+</body>
+</html>

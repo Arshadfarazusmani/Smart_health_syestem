@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Login — VitalAI</title>
+  <meta name="description" content="Login or register for VitalAI Smart Health System"/>
+  <link rel="stylesheet" href="CSS/style.css"/>
+  <style>
+    body{background:var(--gradient-hero);min-height:100vh}
+    .auth-page{min-height:100vh;display:flex}
+    .auth-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:60px;position:relative;overflow:hidden}
+    .auth-left::before{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(66,153,225,0.1),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%)}
+    .auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:48px}
+    .auth-brand-icon{width:48px;height:48px;background:linear-gradient(135deg,#4299e1,#805ad5);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px}
+    .auth-brand-name{font-size:22px;font-weight:700}
+    .auth-headline{font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.2;margin-bottom:16px}
+    .auth-headline span{background:linear-gradient(135deg,var(--accent-blue),var(--accent-cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .auth-sub{color:var(--text-secondary);font-size:16px;line-height:1.7;max-width:420px}
+    .feature-points{margin-top:36px;display:flex;flex-direction:column;gap:14px}
+    .feature-point{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text-secondary)}
+    .feature-point .fp-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+    .auth-right{flex:1;display:flex;align-items:center;justify-content:center;padding:40px;background:rgba(0,0,0,0.2)}
+    .auth-card{width:100%;max-width:420px;padding:40px}
+    .auth-tabs{display:flex;margin-bottom:28px;border-bottom:1px solid var(--border)}
+    .auth-tab{flex:1;padding:12px;text-align:center;background:none;border:none;color:var(--text-muted);font-size:15px;font-weight:600;cursor:pointer;transition:var(--transition);border-bottom:2px solid transparent;margin-bottom:-1px}
+    .auth-tab.active{color:var(--accent-blue);border-bottom-color:var(--accent-blue)}
+    .tab-pane{display:none}
+    .tab-pane.active{display:block}
+    .divider{text-align:center;color:var(--text-muted);font-size:12px;margin:16px 0;position:relative}
+    .divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border)}
+    .divider::before{left:0}.divider::after{right:0}
+    .error-msg{color:var(--accent-red);font-size:13px;margin-top:8px;display:none}
+    .error-msg.show{display:block}
+    .success-msg{color:var(--accent-green);font-size:13px;margin-top:8px;display:none}
+    .success-msg.show{display:block}
+    @media(max-width:768px){.auth-left{display:none}.auth-right{flex:1;background:transparent}}
+  </style>
+</head>
+<body>
+<div class="auth-page">
+  <!-- Left panel -->
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-brand-icon">💚</div>
+      <div class="auth-brand-name">VitalAI</div>
+    </div>
+    <div class="auth-headline">Your Health,<br/><span>Powered by AI</span></div>
+    <p class="auth-sub">Monitor vital signs, predict disease risks, and receive personalized wellness guidance — all in one platform.</p>
+    <div class="feature-points">
+      <div class="feature-point"><div class="fp-icon" style="background:rgba(99,179,237,0.15)">📊</div>Track 10+ health metrics in real-time</div>
+      <div class="feature-point"><div class="fp-icon" style="background:rgba(183,148,244,0.15)">🤖</div>AI-powered risk prediction (Diabetes, Hypertension, Cardio)</div>
+      <div class="feature-point"><div class="fp-icon" style="background:rgba(104,211,145,0.15)">💡</div>Personalized health recommendations</div>
+      <div class="feature-point"><div class="fp-icon" style="background:rgba(246,224,94,0.15)">📅</div>Doctor appointment scheduler</div>
+    </div>
+  </div>
+
+  <!-- Right panel -->
+  <div class="auth-right">
+    <div class="glass auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <div class="tab-pane active" id="pane-login">
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" class="form-control" placeholder="you@example.com" required/>
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required/>
+          </div>
+          <div class="error-msg" id="login-error"></div>
+          <button type="submit" id="login-btn" class="btn btn-primary" style="width:100%;margin-top:8px;justify-content:center">
+            <span id="login-btn-text">Sign In</span>
+          </button>
+        </form>
+        <p style="text-align:center;margin-top:20px;font-size:13px;color:var(--text-muted)">
+          Don't have an account? <a href="#" onclick="switchTab('register')" style="color:var(--accent-blue)">Create one free</a>
+        </p>
+      </div>
+
+      <!-- Register Form -->
+      <div class="tab-pane" id="pane-register">
+        <form id="register-form" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" class="form-control" placeholder="John Doe" required/>
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" class="form-control" placeholder="you@example.com" required/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-age">Age</label>
+              <input type="number" id="reg-age" class="form-control" placeholder="25" min="1" max="120"/>
+            </div>
+            <div class="form-group">
+              <label for="reg-gender">Gender</label>
+              <select id="reg-gender" class="form-control">
+                <option value="">Select</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-height">Height (cm)</label>
+              <input type="number" id="reg-height" class="form-control" placeholder="170" min="50" max="250"/>
+            </div>
+            <div class="form-group">
+              <label for="reg-weight">Weight (kg)</label>
+              <input type="number" id="reg-weight" class="form-control" placeholder="70" min="10" max="300" step="0.1"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-blood">Blood Type</label>
+              <select id="reg-blood" class="form-control">
+                <option value="">Unknown</option>
+                <option>A+</option><option>A-</option>
+                <option>B+</option><option>B-</option>
+                <option>AB+</option><option>AB-</option>
+                <option>O+</option><option>O-</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="reg-password">Password</label>
+              <input type="password" id="reg-password" class="form-control" placeholder="Min 8 chars" required/>
+            </div>
+          </div>
+          <div class="error-msg" id="register-error"></div>
+          <button type="submit" id="reg-btn" class="btn btn-success" style="width:100%;margin-top:8px;justify-content:center">
+            <span id="reg-btn-text">Create Account</span>
+          </button>
+        </form>
+        <p style="text-align:center;margin-top:20px;font-size:13px;color:var(--text-muted)">
+          Already have an account? <a href="#" onclick="switchTab('login')" style="color:var(--accent-blue)">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toasts"></div>
+
+<script>
+const API = 'http://localhost:5000/api';
+
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('pane-'+tab).classList.add('active');
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function clearError(id) {
+  const el = document.getElementById(id);
+  el.textContent = '';
+  el.classList.remove('show');
+}
+function toast(msg, type='info') {
+  const c = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${type==='success'?'✅':type==='error'?'❌':'ℹ️'}</span>${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(), 4000);
+}
+function setLoading(btnId, textId, loading, label) {
+  const btn = document.getElementById(btnId);
+  const txt = document.getElementById(textId);
+  btn.disabled = loading;
+  txt.innerHTML = loading ? '<span class="spinner"></span>' : label;
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  clearError('login-error');
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  setLoading('login-btn','login-btn-text',true,'Sign In');
+  try {
+    const res = await fetch(`${API}/auth/login`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({email, password})
+    });
+    const data = await res.json();
+    if (!res.ok) { showError('login-error', data.error || 'Login failed.'); return; }
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+    toast('Welcome back! Redirecting…', 'success');
+    setTimeout(()=>{ window.location.href='dashboard.html'; }, 800);
+  } catch(err) {
+    showError('login-error','Cannot connect to server. Is the backend running?');
+  } finally {
+    setLoading('login-btn','login-btn-text',false,'Sign In');
+  }
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  clearError('register-error');
+  const body = {
+    full_name: document.getElementById('reg-name').value,
+    email:     document.getElementById('reg-email').value,
+    password:  document.getElementById('reg-password').value,
+    age:       document.getElementById('reg-age').value || null,
+    gender:    document.getElementById('reg-gender').value || null,
+    height_cm: document.getElementById('reg-height').value || null,
+    weight_kg: document.getElementById('reg-weight').value || null,
+    blood_type:document.getElementById('reg-blood').value || null,
+  };
+  setLoading('reg-btn','reg-btn-text',true,'Create Account');
+  try {
+    const res = await fetch(`${API}/auth/register`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) { showError('register-error', data.error || 'Registration failed.'); return; }
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+    toast('Account created! Redirecting…', 'success');
+    setTimeout(()=>{ window.location.href='dashboard.html'; }, 800);
+  } catch(err) {
+    showError('register-error','Cannot connect to server. Is the backend running?');
+  } finally {
+    setLoading('reg-btn','reg-btn-text',false,'Create Account');
+  }
+}
+
+// Check if already logged in
+if (localStorage.getItem('token')) { window.location.href='dashboard.html'; }
+
+// Handle #register hash
+if (window.location.hash === '#register') switchTab('register');
+</script>
+</body>
+</html>

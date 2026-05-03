@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Dashboard — VitalAI</title>
+  <link rel="stylesheet" href="CSS/style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .section-divider{height:1px;background:var(--border);margin:24px 0}
+    .mobile-toggle{display:none;position:fixed;top:16px;left:16px;z-index:200;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px;cursor:pointer;font-size:20px}
+    @media(max-width:768px){.mobile-toggle{display:block}}
+    .tab-content{display:none}.tab-content.active{display:block}
+    .wellness-card{text-align:center;padding:28px}
+    .wellness-num{font-size:64px;font-weight:800;background:linear-gradient(135deg,var(--accent-blue),var(--accent-cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+    .wellness-bar{height:8px;border-radius:4px;background:rgba(255,255,255,0.1);margin:16px 0 8px;overflow:hidden}
+    .wellness-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent-red),var(--accent-yellow),var(--accent-green));transition:width 1s ease}
+    .risk-card{padding:20px;text-align:center}
+    .risk-donut{position:relative;width:80px;height:80px;margin:0 auto 12px}
+    .risk-donut canvas{width:80px!important;height:80px!important}
+    .quick-log-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+    .appt-status{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+    .appt-status.scheduled{background:rgba(99,179,237,0.2);color:var(--accent-blue)}
+    .appt-status.completed{background:rgba(104,211,145,0.2);color:var(--accent-green)}
+    .appt-status.cancelled{background:rgba(252,129,129,0.2);color:var(--accent-red)}
+    .greeting-time{font-size:13px;color:var(--text-muted)}
+    .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    @media(max-width:600px){.quick-log-grid{grid-template-columns:1fr 1fr}.profile-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<div id="loading-overlay" class="loading-overlay">
+  <div class="loading-spinner"></div>
+  <span style="color:var(--text-muted);font-size:14px">Loading your health data…</span>
+</div>
+
+<button class="mobile-toggle" id="mobile-toggle" onclick="toggleSidebar()">☰</button>
+<div class="toast-container" id="toasts"></div>
+
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">💚</div>
+      <div class="logo-text">VitalAI</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div>
+      <button class="nav-item active" onclick="showTab('overview')" id="nav-overview">
+        <span class="nav-icon">🏠</span> Overview
+      </button>
+      <button class="nav-item" onclick="showTab('metrics')" id="nav-metrics">
+        <span class="nav-icon">📊</span> Health Metrics
+      </button>
+      <button class="nav-item" onclick="showTab('predictions')" id="nav-predictions">
+        <span class="nav-icon">🤖</span> AI Analysis
+      </button>
+      <button class="nav-item" onclick="showTab('recommendations')" id="nav-recommendations">
+        <span class="nav-icon">💡</span> Recommendations
+      </button>
+      <div class="nav-section-title">Manage</div>
+      <button class="nav-item" onclick="showTab('appointments')" id="nav-appointments">
+        <span class="nav-icon">📅</span> Appointments
+      </button>
+      <button class="nav-item" onclick="showTab('profile')" id="nav-profile">
+        <span class="nav-icon">👤</span> Profile
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="sidebar-avatar">?</div>
+        <div>
+          <div class="user-name" id="sidebar-name">Loading…</div>
+          <div class="user-email" id="sidebar-email"></div>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="width:100%;margin-top:10px;justify-content:center" onclick="logout()">
+        🚪 Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- ── OVERVIEW ─────────────────────────────────────── -->
+    <div class="tab-content active" id="tab-overview">
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="greeting-time" id="greeting-time"></div>
+          <h1 id="greeting-name">Welcome back!</h1>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-primary" onclick="openLogModal()">➕ Log Metrics</button>
+          <button class="btn btn-outline" onclick="runAnalysis()">🤖 Run AI Analysis</button>
+        </div>
+      </div>
+
+      <!-- Metric Cards -->
+      <div class="metrics-grid" id="metrics-grid">
+        <div class="glass metric-card blue"><div class="metric-icon">❤️</div><div class="metric-value" id="m-hr">--</div><div class="metric-unit">bpm</div><div class="metric-label">Heart Rate</div><div class="metric-status" id="m-hr-s"></div></div>
+        <div class="glass metric-card red"><div class="metric-icon">🩺</div><div class="metric-value" id="m-bp">--</div><div class="metric-unit">mmHg</div><div class="metric-label">Blood Pressure</div><div class="metric-status" id="m-bp-s"></div></div>
+        <div class="glass metric-card yellow"><div class="metric-icon">🩸</div><div class="metric-value" id="m-gluc">--</div><div class="metric-unit">mg/dL</div><div class="metric-label">Blood Glucose</div><div class="metric-status" id="m-gluc-s"></div></div>
+        <div class="glass metric-card purple"><div class="metric-icon">⚖️</div><div class="metric-value" id="m-bmi">--</div><div class="metric-unit">BMI</div><div class="metric-label">Body Mass Index</div><div class="metric-status" id="m-bmi-s"></div></div>
+        <div class="glass metric-card green"><div class="metric-icon">🚶</div><div class="metric-value" id="m-steps">--</div><div class="metric-unit">steps</div><div class="metric-label">Daily Steps</div><div class="metric-status" id="m-steps-s"></div></div>
+        <div class="glass metric-card cyan"><div class="metric-icon">😴</div><div class="metric-value" id="m-sleep">--</div><div class="metric-unit">hours</div><div class="metric-label">Sleep Duration</div><div class="metric-status" id="m-sleep-s"></div></div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-grid">
+        <div class="glass chart-card">
+          <h3>❤️ Heart Rate Trend</h3>
+          <div class="chart-container"><canvas id="chart-hr"></canvas></div>
+        </div>
+        <div class="glass chart-card">
+          <h3>🩺 Blood Pressure Trend</h3>
+          <div class="chart-container"><canvas id="chart-bp"></canvas></div>
+        </div>
+        <div class="glass chart-card">
+          <h3>🩸 Glucose Trend</h3>
+          <div class="chart-container"><canvas id="chart-gluc"></canvas></div>
+        </div>
+        <div class="glass chart-card">
+          <h3>🚶 Weekly Steps</h3>
+          <div class="chart-container"><canvas id="chart-steps"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Bottom Row -->
+      <div class="two-col">
+        <!-- Wellness Score -->
+        <div class="glass wellness-card" id="wellness-panel">
+          <h3 style="font-size:15px;font-weight:600;margin-bottom:16px">🎯 Wellness Score</h3>
+          <div class="wellness-num" id="wellness-score">--</div>
+          <div class="wellness-bar"><div class="wellness-fill" id="wellness-fill" style="width:0%"></div></div>
+          <div style="font-size:13px;color:var(--text-muted)" id="wellness-label">Run AI Analysis to see your score</div>
+          <div id="risk-mini" style="display:flex;gap:16px;justify-content:center;margin-top:16px"></div>
+        </div>
+        <!-- Quick Recommendations -->
+        <div class="glass section-card" style="margin:0">
+          <h3>💡 Latest Recommendations</h3>
+          <div class="rec-list" id="quick-recs">
+            <div class="empty-state"><div class="empty-icon">💡</div><p>Log metrics and run AI Analysis to get recommendations</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── METRICS ──────────────────────────────────────── -->
+    <div class="tab-content" id="tab-metrics">
+      <div class="topbar">
+        <div class="topbar-left"><h1>📊 Health Metrics</h1><p class="greeting-time">Your complete health history</p></div>
+        <div class="topbar-right"><button class="btn btn-primary" onclick="openLogModal()">➕ Log New Reading</button></div>
+      </div>
+      <div class="glass section-card">
+        <h3>All Readings</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Date</th><th>Heart Rate</th><th>BP</th><th>Glucose</th><th>BMI</th><th>Steps</th><th>Sleep</th><th>SpO2</th></tr></thead>
+            <tbody id="metrics-table-body"><tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text-muted)">No readings yet. Log your first metric!</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AI ANALYSIS ──────────────────────────────────── -->
+    <div class="tab-content" id="tab-predictions">
+      <div class="topbar">
+        <div class="topbar-left"><h1>🤖 AI Risk Analysis</h1><p class="greeting-time">Machine learning health predictions</p></div>
+        <div class="topbar-right"><button class="btn btn-primary" onclick="runAnalysis()" id="analysis-btn">🔬 Run New Analysis</button></div>
+      </div>
+      <div id="prediction-panel">
+        <div class="glass section-card" id="pred-empty" style="text-align:center;padding:48px">
+          <div style="font-size:64px;margin-bottom:16px">🤖</div>
+          <h3 style="margin-bottom:8px">No Analysis Yet</h3>
+          <p style="color:var(--text-muted);margin-bottom:24px">Log health metrics first, then run the AI analysis to see your risk scores.</p>
+          <button class="btn btn-primary" onclick="runAnalysis()">🔬 Run AI Analysis</button>
+        </div>
+        <div id="pred-results" style="display:none">
+          <div class="three-col">
+            <div class="glass risk-card">
+              <div style="font-size:20px;margin-bottom:8px">🩸</div>
+              <div style="font-size:14px;font-weight:600;margin-bottom:12px">Diabetes Risk</div>
+              <div class="risk-level" id="pred-diab-risk" style="font-size:24px;font-weight:800">--</div>
+              <div class="risk-conf" id="pred-diab-conf" style="margin-top:4px"></div>
+            </div>
+            <div class="glass risk-card">
+              <div style="font-size:20px;margin-bottom:8px">🫀</div>
+              <div style="font-size:14px;font-weight:600;margin-bottom:12px">Hypertension Risk</div>
+              <div class="risk-level" id="pred-hyp-risk" style="font-size:24px;font-weight:800">--</div>
+              <div class="risk-conf" id="pred-hyp-conf" style="margin-top:4px"></div>
+            </div>
+            <div class="glass risk-card">
+              <div style="font-size:20px;margin-bottom:8px">❤️</div>
+              <div style="font-size:14px;font-weight:600;margin-bottom:12px">Cardiovascular Risk</div>
+              <div class="risk-level" id="pred-card-risk" style="font-size:24px;font-weight:800">--</div>
+              <div class="risk-conf" id="pred-card-conf" style="margin-top:4px"></div>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="glass wellness-card">
+              <h3 style="font-size:15px;font-weight:600;margin-bottom:16px">Overall Wellness Score</h3>
+              <div class="wellness-num" id="pred-overall">--</div>
+              <div class="wellness-bar" style="margin:16px 0"><div class="wellness-fill" id="pred-fill" style="width:0%"></div></div>
+              <div style="font-size:13px;color:var(--text-muted)" id="pred-score-label"></div>
+            </div>
+            <div class="glass section-card" style="margin:0">
+              <h3>📜 Prediction History</h3>
+              <div id="pred-history-list" class="rec-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RECOMMENDATIONS ─────────────────────────────── -->
+    <div class="tab-content" id="tab-recommendations">
+      <div class="topbar">
+        <div class="topbar-left"><h1>💡 Recommendations</h1><p class="greeting-time">Personalized health guidance</p></div>
+        <div class="topbar-right"><button class="btn btn-outline" onclick="loadRecommendations()">🔄 Refresh</button></div>
+      </div>
+      <div class="glass section-card">
+        <h3>Your Health Recommendations</h3>
+        <div class="rec-list" id="all-recs">
+          <div class="empty-state"><div class="empty-icon">💡</div><p>Run AI Analysis to generate personalized recommendations</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── APPOINTMENTS ─────────────────────────────────── -->
+    <div class="tab-content" id="tab-appointments">
+      <div class="topbar">
+        <div class="topbar-left"><h1>📅 Appointments</h1><p class="greeting-time">Manage your doctor visits</p></div>
+        <div class="topbar-right"><button class="btn btn-primary" onclick="openApptModal()">➕ Schedule Appointment</button></div>
+      </div>
+      <div class="glass section-card">
+        <h3>Upcoming &amp; Past Appointments</h3>
+        <div class="appt-list" id="appt-list">
+          <div class="empty-state"><div class="empty-icon">📅</div><p>No appointments scheduled yet</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE ──────────────────────────────────────── -->
+    <div class="tab-content" id="tab-profile">
+      <div class="topbar">
+        <div class="topbar-left"><h1>👤 Profile</h1><p class="greeting-time">Manage your health profile</p></div>
+      </div>
+      <div class="glass section-card" style="max-width:560px">
+        <h3>Personal Information</h3>
+        <form id="profile-form" onsubmit="saveProfile(event)">
+          <div class="form-group"><label>Full Name</label><input type="text" id="prof-name" class="form-control"/></div>
+          <div class="form-group"><label>Email</label><input type="email" id="prof-email" class="form-control" disabled style="opacity:.5"/></div>
+          <div class="form-row">
+            <div class="form-group"><label>Age</label><input type="number" id="prof-age" class="form-control" min="1" max="120"/></div>
+            <div class="form-group"><label>Gender</label>
+              <select id="prof-gender" class="form-control">
+                <option value="">Select</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Height (cm)</label><input type="number" id="prof-height" class="form-control" step="0.1"/></div>
+            <div class="form-group"><label>Weight (kg)</label><input type="number" id="prof-weight" class="form-control" step="0.1"/></div>
+          </div>
+          <div class="form-group"><label>Blood Type</label>
+            <select id="prof-blood" class="form-control">
+              <option value="">Unknown</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">💾 Save Profile</button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Log Metrics Modal -->
+<div class="modal-overlay" id="log-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>➕ Log Health Metrics</h2>
+      <button class="modal-close" onclick="closeLogModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="log-form" onsubmit="submitMetric(event)">
+        <div class="form-row">
+          <div class="form-group"><label>Heart Rate (bpm)</label><input type="number" id="l-hr" class="form-control" placeholder="72"/></div>
+          <div class="form-group"><label>Systolic BP (mmHg)</label><input type="number" id="l-bps" class="form-control" placeholder="120"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Diastolic BP (mmHg)</label><input type="number" id="l-bpd" class="form-control" placeholder="80"/></div>
+          <div class="form-group"><label>Blood Glucose (mg/dL)</label><input type="number" id="l-gluc" class="form-control" placeholder="100" step="0.1"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>BMI</label><input type="number" id="l-bmi" class="form-control" placeholder="22.5" step="0.1"/></div>
+          <div class="form-group"><label>Steps</label><input type="number" id="l-steps" class="form-control" placeholder="8000"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Sleep Hours</label><input type="number" id="l-sleep" class="form-control" placeholder="7.5" step="0.5"/></div>
+          <div class="form-group"><label>Calories Burned</label><input type="number" id="l-cal" class="form-control" placeholder="500"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>SpO2 (%)</label><input type="number" id="l-spo2" class="form-control" placeholder="98" step="0.1"/></div>
+          <div class="form-group"><label>Temperature (°C)</label><input type="number" id="l-temp" class="form-control" placeholder="36.6" step="0.1"/></div>
+        </div>
+        <div class="form-group"><label>Notes (optional)</label><textarea id="l-notes" class="form-control" rows="2" placeholder="How are you feeling?"></textarea></div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeLogModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitMetric(event)" id="log-btn">💾 Save Reading</button>
+    </div>
+  </div>
+</div>
+
+<!-- Appointment Modal -->
+<div class="modal-overlay" id="appt-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📅 Schedule Appointment</h2>
+      <button class="modal-close" onclick="closeApptModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="appt-form" onsubmit="submitAppt(event)">
+        <div class="form-group"><label>Doctor Name *</label><input type="text" id="a-doctor" class="form-control" placeholder="Dr. Smith" required/></div>
+        <div class="form-row">
+          <div class="form-group"><label>Specialty</label><input type="text" id="a-spec" class="form-control" placeholder="Cardiologist"/></div>
+          <div class="form-group"><label>Date *</label><input type="date" id="a-date" class="form-control" required/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Time *</label><input type="time" id="a-time" class="form-control" required/></div>
+          <div class="form-group"><label>Location</label><input type="text" id="a-loc" class="form-control" placeholder="City Hospital"/></div>
+        </div>
+        <div class="form-group"><label>Notes</label><textarea id="a-notes" class="form-control" rows="2" placeholder="Reason for visit…"></textarea></div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeApptModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitAppt(event)" id="appt-save-btn">📅 Schedule</button>
+    </div>
+  </div>
+</div>
+
+<script src="javascript/api.js"></script>
+<script src="javascript/charts.js"></script>
+<script src="javascript/dashboard.js"></script>
+</body>
+</html>
